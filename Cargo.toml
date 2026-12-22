@@ -1,0 +1,52 @@
+[package]
+name = "Scalify"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "scalify_app"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "scalify"
+path = "src/main.rs"
+
+[dependencies]
+egui = "0.38.1"
+log = "0.4"
+
+# Desktop + web
+[target.'cfg(not(target_os = "android"))'.dependencies]
+eframe = "0.38.1"
+
+# Android: NativeActivity (cargo-apk / xbuild). accesskit needs GameActivity, so defaults are off.
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["android-native-activity", "default_fonts", "wgpu"] }
+android_logger = "0.15"
+winit = { version = "0.30", default-features = false, features = ["android-native-activity"] }
+
+# Web (trunk)
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Window", "Document", "HtmlCanvasElement", "Element"] }
+
+[package.metadata.android]
+package = "com.scalify.app"
+apk_name = "Scalify"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 34
+
+[package.metadata.android.application]
+label = "Scalify"
+
+[package.metadata.android.application.activity]
+orientation = "unspecified"
+config_changes = "orientation|screenSize|keyboardHidden"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
